@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CompoundLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-deep:    #070B14;
+  --bg-base:    #0D1117;
+  --bg-surface: #161B27;
+  --bg-card:    #1C2333;
+  --bg-hover:   #232B3E;
+  --border:     rgba(255,255,255,0.07);
+  --border-mid: rgba(255,255,255,0.12);
+  --teal:       #00D9A3;
+  --teal-dim:   rgba(0,217,163,0.12);
+  --teal-glow:  rgba(0,217,163,0.25);
+  --red:        #FF4757;
+  --red-dim:    rgba(255,71,87,0.12);
+  --amber:      #F5A623;
+  --amber-dim:  rgba(245,166,35,0.12);
+  --blue:       #4D9EFF;
+  --blue-dim:   rgba(77,158,255,0.12);
+  --purple:     #9B8FFF;
+  --purple-dim: rgba(155,143,255,0.12);
+  --purple-glow:rgba(155,143,255,0.25);
+  --text-1:     #F0F4FF;
+  --text-2:     #8892A4;
+  --text-3:     #505A6E;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body:    'Inter', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+}
+
+html, body {
+  min-height: 100%;
+  background: var(--bg-deep);
+  color: var(--text-1);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ════════════════════════════════════════
+   MODE SELECT SCREEN
+════════════════════════════════════════ */
+#mode-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  padding: 48px 24px;
+  background: var(--bg-deep);
+  position: relative;
+  overflow: hidden;
+}
+#mode-screen::before {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,217,163,0.04) 0%, transparent 70%);
+  top: -100px; left: -100px;
+  pointer-events: none;
+}
+#mode-screen::after {
+  content: '';
+  position: absolute;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(155,143,255,0.05) 0%, transparent 70%);
+  bottom: -80px; right: -80px;
+  pointer-events: none;
+}
+.mode-header { text-align: center; }
+.mode-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: 2px;
+  color: var(--teal); text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.mode-eyebrow-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--teal);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+.mode-title {
+  font-family: var(--font-display);
+  font-size: 38px; font-weight: 700;
+  color: var(--text-1); line-height: 1.15;
+  margin-bottom: 12px;
+}
+.mode-title span { color: var(--teal); }
+.mode-desc {
+  font-size: 15px; color: var(--text-2);
+  max-width: 440px; margin: 0 auto; line-height: 1.7;
+}
+
+.mode-cards {
+  display: flex; gap: 20px; flex-wrap: wrap;
+  justify-content: center;
+  max-width: 740px;
+  width: 100%;
+}
+
+.mode-card {
+  flex: 1; min-width: 280px; max-width: 340px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-xl);
+  padding: 32px 28px 28px;
+  cursor: pointer;
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  position: relative; overflow: hidden;
+  text-align: left;
+}
+.mode-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 3px;
+}
+.mode-card.trading::before { background: var(--teal); }
+.mode-card.investing::before { background: var(--purple); }
+.mode-card:hover { transform: translateY(-6px); }
+.mode-card.trading:hover { border-color: var(--teal); box-shadow: 0 20px 60px rgba(0,217,163,0.12); }
+.mode-card.investing:hover { border-color: var(--purple); box-shadow: 0 20px 60px rgba(155,143,255,0.12); }
+
+.mode-card-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px; font-size: 24px;
+}
+.mode-card.trading .mode-card-icon { background: var(--teal-dim); }
+.mode-card.investing .mode-card-icon { background: var(--purple-dim); }
+.mode-card-title {
+  font-family: var(--font-display);
+  font-size: 20px; font-weight: 700;
+  margin-bottom: 8px;
+}
+.mode-card.trading .mode-card-title { color: var(--teal); }
+.mode-card.investing .mode-card-title { color: var(--purple); }
+.mode-card-desc {
+  font-size: 13px; color: var(--text-2);
+  line-height: 1.7; margin-bottom: 24px;
+}
+.mode-card-features {
+  display: flex; flex-direction: column; gap: 6px;
+  margin-bottom: 24px;
+}
+.mode-feat {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--text-2);
+}
+.mode-feat-dot { width: 4px; height: 4px; border-radius: 50%; flex-shrink: 0; }
+.mode-card.trading .mode-feat-dot { background: var(--teal); }
+.mode-card.investing .mode-feat-dot { background: var(--purple); }
+.mode-card-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 11px 20px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-display); font-size: 13px; font-weight: 600;
+  border: none; cursor: pointer; transition: all 0.2s;
+}
+.mode-card.trading .mode-card-btn { background: var(--teal); color: #021A12; }
+.mode-card.trading .mode-card-btn:hover { background: #00F0B5; }
+.mode-card.investing .mode-card-btn { background: var(--purple); color: #0D0B24; }
+.mode-card.investing .mode-card-btn:hover { background: #B8AFFF; }
+
+.mode-disclaimer {
+  max-width: 560px; width: 100%;
+  background: rgba(245,166,35,0.07);
+  border: 1px solid rgba(245,166,35,0.18);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  font-size: 12px; color: #E8C07A; line-height: 1.7;
+}
+.mode-disclaimer-title {
+  font-weight: 600; font-size: 12px; color: var(--amber);
+  margin-bottom: 5px; display: flex; align-items: center; gap: 6px;
+}
+
+/* ════════════════════════════════════════
+   APP SCREENS  (trading + investing)
+════════════════════════════════════════ */
+.app-screen {
+  display: none;
+  grid-template-columns: 340px 1fr;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+.app-screen.active { display: grid; }
+
+/* ── Top bar ── */
+.topbar {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; height: 60px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(13,17,23,0.85);
+  backdrop-filter: blur(12px);
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-size: 17px; font-weight: 600;
+}
+.logo-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+.trading-theme .logo-dot { background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+.investing-theme .logo-dot { background: var(--purple); box-shadow: 0 0 10px var(--purple); }
+.topbar-badge {
+  font-size: 11px; font-family: var(--font-mono);
+  padding: 3px 10px; border-radius: 20px; letter-spacing: 0.5px;
+}
+.trading-theme .topbar-badge { color: var(--teal); background: var(--teal-dim); border: 1px solid rgba(0,217,163,0.2); }
+.investing-theme .topbar-badge { color: var(--purple); background: var(--purple-dim); border: 1px solid rgba(155,143,255,0.2); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.back-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: var(--radius-md);
+  background: transparent; border: 1px solid var(--border-mid);
+  color: var(--text-2); font-size: 12px; font-family: var(--font-body);
+  cursor: pointer; transition: all 0.2s;
+}
+.back-btn:hover { color: var(--text-1); background: var(--bg-hover); }
+.run-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 20px; border-radius: var(--radius-md);
+  font-family: var(--font-display); font-size: 13px; font-weight: 600;
+  border: none; cursor: pointer; transition: all 0.2s;
+}
+.trading-theme .run-btn { background: var(--teal); color: #021A12; }
+.trading-theme .run-btn:hover { background: #00F0B5; transform: translateY(-1px); box-shadow: 0 4px 20px var(--teal-glow); }
+.investing-theme .run-btn { background: var(--purple); color: #0D0B24; }
+.investing-theme .run-btn:hover { background: #B8AFFF; transform: translateY(-1px); box-shadow: 0 4px 20px var(--purple-glow); }
+.run-btn:active { transform: translateY(0); }
+
+/* ── Sidebar ── */
+.sidebar {
+  background: var(--bg-base);
+  border-right: 1px solid var(--border);
+  padding: 20px 18px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.section-label {
+  font-size: 10px; font-weight: 600; letter-spacing: 1.2px;
+  color: var(--text-3); text-transform: uppercase;
+  padding: 10px 4px 5px;
+}
+.control-row {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 13px;
+  transition: border-color 0.2s;
+}
+.control-row:hover { border-color: var(--border-mid); }
+.ctrl-top {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 9px;
+}
+.ctrl-name { font-size: 12px; color: var(--text-2); }
+.ctrl-value {
+  font-family: var(--font-mono); font-size: 14px; font-weight: 500;
+  color: var(--text-1); background: transparent; border: none; outline: none;
+  text-align: right; width: 110px; cursor: text;
+}
+.trading-theme .ctrl-value:focus { color: var(--teal); }
+.investing-theme .ctrl-value:focus { color: var(--purple); }
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 3px;
+  background: var(--bg-hover); border-radius: 2px; outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 15px; height: 15px; border-radius: 50%;
+  cursor: pointer; transition: transform 0.15s;
+}
+.trading-theme input[type="range"]::-webkit-slider-thumb { background: var(--teal); box-shadow: 0 0 6px var(--teal-glow); }
+.investing-theme input[type="range"]::-webkit-slider-thumb { background: var(--purple); box-shadow: 0 0 6px var(--purple-glow); }
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+.modal-input-wrap {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-hover); border: 1px solid var(--border-mid);
+  border-radius: var(--radius-sm); padding: 8px 11px;
+}
+.trading-theme .modal-input-wrap:focus-within { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal-dim); }
+.investing-theme .modal-input-wrap:focus-within { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple-dim); }
+.modal-prefix { font-family: var(--font-mono); color: var(--text-2); font-size: 13px; }
+.modal-input {
+  flex: 1; background: transparent; border: none; outline: none;
+  font-family: var(--font-mono); font-size: 14px; font-weight: 500;
+  color: var(--text-1); width: 100%;
+}
+
+.divider { height: 1px; background: var(--border); margin: 5px 0; }
+
+.pills-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.pill {
+  padding: 4px 10px; border-radius: 20px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  border: 1px solid var(--border-mid);
+  color: var(--text-2); background: var(--bg-hover);
+  cursor: pointer; transition: all 0.15s;
+}
+.trading-theme .pill:hover { border-color: var(--teal); color: var(--teal); }
+.trading-theme .pill.active { background: var(--teal-dim); border-color: var(--teal); color: var(--teal); }
+.investing-theme .pill:hover { border-color: var(--purple); color: var(--purple); }
+.investing-theme .pill.active { background: var(--purple-dim); border-color: var(--purple); color: var(--purple); }
+
+/* toggle */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0 8px; }
+.toggle-label { font-size: 12px; color: var(--text-2); }
+.toggle { position: relative; width: 38px; height: 20px; cursor: pointer; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle-track {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--bg-hover); border-radius: 10px;
+  border: 1px solid var(--border-mid); transition: 0.2s;
+}
+.trading-theme .toggle input:checked ~ .toggle-track { background: var(--teal); border-color: var(--teal); }
+.investing-theme .toggle input:checked ~ .toggle-track { background: var(--purple); border-color: var(--purple); }
+.toggle-thumb {
+  position: absolute; width: 14px; height: 14px;
+  border-radius: 50%; background: #fff;
+  top: 3px; left: 3px; transition: 0.2s;
+}
+.toggle input:checked ~ .toggle-thumb { left: 21px; }
+
+/* ── Main area ── */
+.main {
+  background: var(--bg-deep);
+  padding: 22px 26px;
+  overflow-y: auto;
+  display: flex; flex-direction: column; gap: 18px;
+}
+
+/* ── Metric cards ── */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 11px;
+}
+.metric-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 16px 18px;
+  transition: border-color 0.2s, transform 0.2s;
+  position: relative; overflow: hidden;
+}
+.metric-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.metric-card.green::before { background: var(--teal); }
+.metric-card.purple-top::before { background: var(--purple); }
+.metric-card.red::before { background: var(--red); }
+.metric-card.amber::before { background: var(--amber); }
+.metric-card.blue::before { background: var(--blue); }
+.metric-card:hover { transform: translateY(-2px); border-color: var(--border-mid); }
+.metric-label {
+  font-size: 10px; color: var(--text-3); text-transform: uppercase;
+  letter-spacing: 0.8px; margin-bottom: 6px; font-weight: 500;
+}
+.metric-value {
+  font-family: var(--font-display); font-size: 21px; font-weight: 700;
+  color: var(--text-1); line-height: 1.2;
+}
+.metric-value.green  { color: var(--teal); }
+.metric-value.purple { color: var(--purple); }
+.metric-value.red    { color: var(--red); }
+.metric-value.amber  { color: var(--amber); }
+.metric-sub { margin-top: 3px; font-size: 11px; color: var(--text-3); font-family: var(--font-mono); }
+
+/* ── Chart card ── */
+.chart-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 22px;
+}
+.chart-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 18px;
+}
+.chart-title { font-family: var(--font-display); font-size: 15px; font-weight: 600; }
+.chart-sub { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+.chart-tabs {
+  display: flex; gap: 3px;
+  background: var(--bg-surface); padding: 3px; border-radius: var(--radius-sm);
+}
+.chart-tab {
+  padding: 4px 11px; border-radius: 5px;
+  font-size: 11px; font-weight: 500; cursor: pointer;
+  color: var(--text-2); border: none; background: transparent; transition: all 0.15s;
+}
+.chart-tab.active { background: var(--bg-card); color: var(--text-1); }
+.chart-wrap { position: relative; height: 280px; }
+
+/* ── Bottom grid ── */
+.bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+.dist-card, .table-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 22px;
+}
+.dist-title, .table-title {
+  font-family: var(--font-display); font-size: 14px; font-weight: 600; margin-bottom: 4px;
+}
+.dist-sub, .table-sub { font-size: 11px; color: var(--text-2); margin-bottom: 16px; }
+.dist-wrap { position: relative; height: 190px; }
+.table-wrap { overflow-y: auto; max-height: 210px; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px;
+  color: var(--text-3); font-weight: 600; text-align: left;
+  padding: 0 10px 8px;
+  position: sticky; top: 0; background: var(--bg-card);
+}
+td {
+  padding: 7px 10px; border-top: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 11px;
+}
+tr:hover td { background: var(--bg-hover); }
+.td-muted { color: var(--text-2); }
+.td-main  { color: var(--text-1); font-weight: 500; }
+.td-pos   { color: var(--teal); }
+.td-neg   { color: var(--red); }
+
+/* ── Info / warning boxes ── */
+.warning-box {
+  background: var(--red-dim); border: 1px solid rgba(255,71,87,0.2);
+  border-radius: var(--radius-md); padding: 11px 14px;
+  display: flex; gap: 9px; align-items: flex-start;
+  font-size: 11px; color: #FF8A93; line-height: 1.6;
+}
+.info-box-teal {
+  background: var(--teal-dim); border: 1px solid rgba(0,217,163,0.2);
+  border-radius: var(--radius-md); padding: 11px 14px;
+  font-size: 11px; color: #60E8C8; line-height: 1.6;
+}
+.info-box-purple {
+  background: var(--purple-dim); border: 1px solid rgba(155,143,255,0.2);
+  border-radius: var(--radius-md); padding: 11px 14px;
+  font-size: 11px; color: #C5BEFF; line-height: 1.6;
+}
+.disclaimer-box {
+  background: rgba(245,166,35,0.07); border: 1px solid rgba(245,166,35,0.18);
+  border-radius: var(--radius-md); padding: 11px 14px;
+  font-size: 11px; color: #E8C07A; line-height: 1.7;
+}
+.disclaimer-title { font-weight: 600; color: var(--amber); margin-bottom: 3px; }
+
+.ev-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 20px;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+}
+.ev-badge.pos { background: var(--teal-dim); color: var(--teal); border: 1px solid rgba(0,217,163,0.2); }
+.ev-badge.neg { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,71,87,0.2); }
+
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 2px; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.metric-card:nth-child(1) { animation: fadeUp 0.35s ease 0.05s both; }
+.metric-card:nth-child(2) { animation: fadeUp 0.35s ease 0.10s both; }
+.metric-card:nth-child(3) { animation: fadeUp 0.35s ease 0.15s both; }
+.metric-card:nth-child(4) { animation: fadeUp 0.35s ease 0.20s both; }
+
+@media (max-width: 900px) {
+  .app-screen { grid-template-columns: 1fr; }
+  .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+  .metrics-grid { grid-template-columns: repeat(2,1fr); }
+  .bottom-grid { grid-template-columns: 1fr; }
+  .mode-cards { flex-direction: column; align-items: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     MODE SELECT
+══════════════════════════════════════════ -->
+<div id="mode-screen">
+  <div class="mode-header">
+    <div class="mode-eyebrow">
+      <div class="mode-eyebrow-dot"></div>
+      Financial Simulator
+    </div>
+    <div class="mode-title">Pilih Mode <span>Simulasi</span></div>
+    <div class="mode-desc">Kalkulasi proyeksi pertumbuhan aset kamu secara matematis — pilih gaya yang sesuai.</div>
+  </div>
+
+  <div class="mode-cards">
+    <div class="mode-card trading" onclick="launchTrading()">
+      <div class="mode-card-icon">📈</div>
+      <div class="mode-card-title">Trading</div>
+      <div class="mode-card-desc">Simulasi compound harian berdasarkan parameter trading aktif.</div>
+      <div class="mode-card-features">
+        <div class="mode-feat"><div class="mode-feat-dot"></div>Win rate & Risk:Reward</div>
+        <div class="mode-feat"><div class="mode-feat-dot"></div>Entry per hari</div>
+        <div class="mode-feat"><div class="mode-feat-dot"></div>Monte Carlo 500× simulasi</div>
+        <div class="mode-feat"><div class="mode-feat-dot"></div>Equity curve & Drawdown</div>
+      </div>
+      <button class="mode-card-btn">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M3 2L11 7L3 12V2Z" fill="currentColor"/></svg>
+        Mulai Trading Simulator
+      </button>
+    </div>
+
+    <div class="mode-card investing" onclick="launchInvesting()">
+      <div class="mode-card-icon">🏦</div>
+      <div class="mode-card-title">Investing</div>
+      <div class="mode-card-desc">Proyeksi pertumbuhan jangka panjang dengan DCA dan compound interest.</div>
+      <div class="mode-card-features">
+        <div class="mode-feat"><div class="mode-feat-dot"></div>DCA bulanan (opsional)</div>
+        <div class="mode-feat"><div class="mode-feat-dot"></div>Compound bulanan / tahunan</div>
+        <div class="mode-feat"><div class="mode-feat-dot"></div>Return per tahun fleksibel</div>
+        <div class="mode-feat"><div class="mode-feat-dot"></div>Skenario pesimis / optimis</div>
+      </div>
+      <button class="mode-card-btn">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M3 2L11 7L3 12V2Z" fill="currentColor"/></svg>
+        Mulai Investing Simulator
+      </button>
+    </div>
+  </div>
+
+  <div class="mode-disclaimer">
+    <div class="mode-disclaimer-title">⚠ Disclaimer Penting</div>
+    Hasil simulasi bersifat spekulatif dan hanya proyeksi matematis. Hampir mustahil mempertahankan return konsisten dalam jangka panjang karena volatilitas pasar yang sangat dinamis. Performa masa lalu tidak menjamin hasil di masa depan. Ini bukan saran investasi atau trading. Selalu konsultasikan keputusan finansial dengan profesional bersertifikat.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TRADING SCREEN
+══════════════════════════════════════════ -->
+<div id="trading-screen" class="app-screen trading-theme">
+  <header class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-dot"></div>
+      Compound Simulator
+    </div>
+    <span class="topbar-badge">TRADING CALCULATOR</span>
+    <div class="topbar-right">
+      <button class="back-btn" onclick="goHome()">← Ganti mode</button>
+      <button class="run-btn" onclick="runTradingSim()">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M3 2L11 7L3 12V2Z" fill="currentColor"/></svg>
+        Simulasi ulang
+      </button>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="section-label">Modal Awal</div>
+    <div class="control-row">
+      <div class="ctrl-top" style="margin-bottom:9px">
+        <span class="ctrl-name">Jumlah modal</span>
+      </div>
+      <div class="modal-input-wrap">
+        <span class="modal-prefix">Rp</span>
+        <input class="modal-input" id="t-modal" type="text" value="5.000.000" inputmode="numeric">
+      </div>
+      <div class="pills-row">
+        <span class="pill" onclick="setTModal(1000000)">1jt</span>
+        <span class="pill" onclick="setTModal(5000000)">5jt</span>
+        <span class="pill" onclick="setTModal(10000000)">10jt</span>
+        <span class="pill" onclick="setTModal(50000000)">50jt</span>
+        <span class="pill" onclick="setTModal(100000000)">100jt</span>
+      </div>
+    </div>
+
+    <div class="section-label">Parameter Trading</div>
+    <div class="control-row">
+      <div class="ctrl-top">
+        <span class="ctrl-name">Win rate</span>
+        <span class="ctrl-value" id="t-wr-val">70%</span>
+      </div>
+      <input type="range" id="t-wr" min="30" max="95" step="1" value="70" oninput="tUpd('t-wr','t-wr-val','%')">
+    </div>
+    <div class="control-row">
+      <div class="ctrl-top">
+        <span class="ctrl-name">Entry per hari</span>
+        <span class="ctrl-value" id="t-entry-val">5×</span>
+      </div>
+      <input type="range" id="t-entry" min="1" max="20" step="1" value="5" oninput="tUpd('t-entry','t-entry-val','×')">
+    </div>
+    <div class="control-row">
+      <div class="ctrl-top">
+        <span class="ctrl-name">Risk per trade</span>
+        <span class="ctrl-value" id="t-risk-val">10%</span>
+      </div>
+      <input type="range" id="t-risk" min="0.5" max="30" step="0.5" value="10" oninput="tUpd('t-risk','t-risk-val','%')">
+    </div>
+    <div class="control-row">
+      <div class="ctrl-top">
+        <span class="ctrl-name">Risk : Reward</span>
+        <span class="ctrl-value" id="t-rr-val">1 : 2.0</span>
+      </div>
+      <input type="range" id="t-rr" min="0.5" max="5" step="0.5" value="2" oninput="tUpdRR()">
+      <div class="pills-row">
+        <span class="pill" onclick="setTRR(1)">1:1</span>
+        <span class="pill active" id="trr-2" onclick="setTRR(2)">1:2</span>
+        <span class="pill" onclick="setTRR(3)">1:3</span>
+        <span class="pill" onclick="setTRR(5)">1:5</span>
+      </div>
+    </div>
+
+    <div class="section-label">Durasi</div>
+    <div class="control-row">
+      <div class="ctrl-top">
+        <span class="ctrl-name">Periode simulasi</span>
+        <span class="ctrl-value" id="t-days-val">60 hari</span>
+      </div>
+      <input type="range" id="t-days" min="7" max="365" step="1" value="60" oninput="tUpd('t-days','t-days-val',' hari')">
+      <div class="pills-row">
+        <span class="pill" onclick="setTDays(30)">30 hari</span>
+        <span class="pill active" onclick="setTDays(60)">60 hari</span>
+        <span class="pill" onclick="setTDays(90)">90 hari</span>
+        <span class="pill" onclick="setTDays(180)">180 hari</span>
+        <span class="pill" onclick="setTDays(365)">1 tahun</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div id="t-ev-section"></div>
+    <div id="t-warn-section"></div>
+    <div class="disclaimer-box" style="margin-top:6px">
+      <div class="disclaimer-title">⚠ Disclaimer</div>
+      Simulasi ini hanya proyeksi matematis. Hampir mustahil mencapai hasil ini secara konsisten. Bukan saran trading.
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="metrics-grid">
+      <div class="metric-card green">
+        <div class="metric-label">Hasil akhir</div>
+        <div class="metric-value green" id="t-m-final">—</div>
+        <div class="metric-sub" id="t-m-final-sub">—</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">Profit bersih</div>
+        <div class="metric-value green" id="t-m-profit">—</div>
+        <div class="metric-sub" id="t-m-profit-sub">—</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">Return on capital</div>
+        <div class="metric-value amber" id="t-m-roc">—</div>
+        <div class="metric-sub" id="t-m-roc-sub">—</div>
+      </div>
+      <div class="metric-card red">
+        <div class="metric-label">Max drawdown est.</div>
+        <div class="metric-value red" id="t-m-dd">—</div>
+        <div class="metric-sub" id="t-m-dd-sub">—</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Equity Curve</div>
+          <div class="chart-sub" id="t-chart-sub">Pertumbuhan balance harian (expected value)</div>
+        </div>
+        <div class="chart-tabs">
+          <button class="chart-tab active" onclick="switchTChart('equity',this)">Equity</button>
+          <button class="chart-tab" onclick="switchTChart('daily',this)">P&L Harian</button>
+          <button class="chart-tab" onclick="switchTChart('drawdown',this)">Drawdown</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="t-main-chart"></canvas>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="dist-card">
+        <div class="dist-title">Distribusi Skenario</div>
+        <div class="dist-sub">500× Monte Carlo simulation — range kemungkinan hasil</div>
+        <div class="dist-wrap"><canvas id="t-dist-chart"></canvas></div>
+      </div>
+      <div class="table-card">
+        <div class="table-title">Breakdown Periodik</div>
+        <div class="table-sub">Proyeksi balance per interval (expected value)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Hari</th><th>Balance</th><th>Profit</th><th>Growth</th></tr>
+            </thead>
+            <tbody id="t-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════
+     INVESTING SCREEN
+══════════════════════════════════════════ -->
+<div id="investing-screen" class="app-screen investing-theme">
+  <header class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-dot"></div>
+      Investing Simulator
+    </div>
+    <span class="topbar-badge">INVESTING CALCULATOR</span>
+    <div class="topbar-right">
+      <button class="back-btn" onclick="goHome()">← Ganti mode</button>
+      <button class="run-btn" onclick="computeInvesting()">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M3 2L11 7L3 12V2Z" fill="currentColor"/></svg>
+        Hitung ulang
+      </button>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <div class="section-label">Modal Awal</div>
+    <div class="control-row">
+      <div class="ctrl-top" style="margin-bottom:9px">
+        <span class="ctrl-name">Jumlah modal awal</span>
+      </div>
+      <div class="modal-input-wrap">
+        <span class="modal-prefix">Rp</span>
+        <input class="modal-input" id="i-modal" type="text" value="10.000.000" inputmode="numeric">
+      </div>
+      <div class="pills-row">
+        <span class="pill" onclick="setIModal(5000000)">5jt</span>
+        <span class="pill" onclick="setIModal(10000000)">10jt</span>
+        <span class="pill" onclick="setIModal(25000000)">25jt</span>
+        <span class="pill" onclick="setIModal(50000000)">50jt</span>
+        <span class="pill" onclick="setIModal(100000000)">100jt</span>
+      </div>
+    </div>
+
+    <div class="section-label">DCA (Dollar Cost Averaging)</div>
+    <div class="control-row">
+      <div class="toggle-row">
+        <span class="toggle-label">Aktifkan DCA bulanan</span>
+        <label class="toggle">
+          <input type="checkbox" id="i-dca-on" onchange="toggleDCA()">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+      <div id="i-dca-fields" style="display:none">
+        <div class="modal-input-wrap" style="margin-bottom:6px">
+          <span class="modal-prefix">Rp</span>
+          <input class="modal-input" id="i-dca" type="text" value="1.000.000" inputmode="numeric">
+        </div>
+        <div class="pills-row">
+          <span class="pill" onclick="setIDCA(500000)">500rb</span>
+          <span class="pill" onclick="setIDCA(1000000)">1jt</span>
+          <span class="pill" onclick="setIDCA(2000000)">2jt</span>
+          <span class="pill" onclick="setIDCA(5000000)">5jt</span>
+          <span class="pill" onclick="setIDCA(10000000)">10jt</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Compound Interest</div>
+    <div class="control-row">
+      <div class="toggle-row">
+        <span class="toggle-label">Aktifkan compound</span>
+        <label class="toggle">
+          <input type="checkbox" id="i-comp-on" checked onchange="computeInvesting()">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </label>
+      </div>
+      <div>
+        <div class="ctrl-name" style="margin-bottom:7px;font-size:11px;">Frekuensi compound</div>
+        <div class="pills-row">
+          <span class="pill" id="freq-m" onclick="setFreq('monthly')">Bulanan</span>
+          <span class="pill active" id="freq-y" onclick="setFreq('yearly')">Tahunan</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Return & Durasi</div>
+    <div class="control-row">
+      <div class="ctrl-top">
+        <span class="ctrl-name">Return per tahun</span>
+        <span class="ctrl-value" id="i-ret-val">12%</span>
+      </div>
+      <input type="range" id="i-ret" min="1" max="100" step="1" value="12" oninput="iUpd('i-ret','i-ret-val','%')">
+      <div class="pills-row">
+        <span class="pill" onclick="setIRet(6)">6%</span>
+        <span class="pill" onclick="setIRet(8)">8%</span>
+        <span class="pill" onclick="setIRet(12)">12%</span>
+        <span class="pill" onclick="setIRet(20)">20%</span>
+        <span class="pill" onclick="setIRet(30)">30%</span>
+        <span class="pill" onclick="setIRet(50)">50%</span>
+      </div>
+    </div>
+    <div class="control-row">
+      <div class="ctrl-top">
+        <span class="ctrl-name">Durasi investasi</span>
+        <span class="ctrl-value" id="i-years-val">10 thn</span>
+      </div>
+      <input type="range" id="i-years" min="1" max="40" step="1" value="10" oninput="iUpd('i-years','i-years-val',' thn')">
+      <div class="pills-row">
+        <span class="pill" onclick="setIYears(5)">5 thn</span>
+        <span class="pill" onclick="setIYears(10)">10 thn</span>
+        <span class="pill" onclick="setIYears(15)">15 thn</span>
+        <span class="pill" onclick="setIYears(20)">20 thn</span>
+        <span class="pill" onclick="setIYears(30)">30 thn</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div id="i-info-section"></div>
+    <div class="disclaimer-box" style="margin-top:6px">
+      <div class="disclaimer-title">⚠ Disclaimer</div>
+      Simulasi ini hanya proyeksi matematis dan bersifat spekulatif. Hampir mustahil mempertahankan return konsisten karena dinamika pasar. Bukan saran investasi.
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="metrics-grid">
+      <div class="metric-card purple-top">
+        <div class="metric-label">Nilai akhir</div>
+        <div class="metric-value purple" id="i-m-final">—</div>
+        <div class="metric-sub" id="i-m-final-sub">—</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">Total profit</div>
+        <div class="metric-value green" id="i-m-profit">—</div>
+        <div class="metric-sub" id="i-m-profit-sub">—</div>
+      </div>
+      <div class="metric-card amber">
+        <div class="metric-label">Return on capital</div>
+        <div class="metric-value amber" id="i-m-roc">—</div>
+        <div class="metric-sub" id="i-m-roc-sub">—</div>
+      </div>
+      <div class="metric-card blue">
+        <div class="metric-label">Total DCA masuk</div>
+        <div class="metric-value" id="i-m-dca" style="color:var(--blue)">—</div>
+        <div class="metric-sub" id="i-m-dca-sub">—</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Equity Curve</div>
+          <div class="chart-sub" id="i-chart-sub">Pertumbuhan nilai investasi per tahun</div>
+        </div>
+        <div class="chart-tabs">
+          <button class="chart-tab active" onclick="switchIChart('equity',this)">Equity</button>
+          <button class="chart-tab" onclick="switchIChart('annual',this)">Return Tahunan</button>
+          <button class="chart-tab" onclick="switchIChart('scenario',this)">Skenario</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="i-main-chart"></canvas>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="dist-card">
+        <div class="dist-title">Perbandingan Skenario</div>
+        <div class="dist-sub">Pesimis (½×) · Realistis · Optimis (1.5×) return</div>
+        <div class="dist-wrap"><canvas id="i-scenario-chart"></canvas></div>
+      </div>
+      <div class="table-card">
+        <div class="table-title">Breakdown Tahunan</div>
+        <div class="table-sub">Proyeksi nilai investasi tiap tahun</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tahun</th><th>Nilai</th><th>Profit</th><th>ROC</th></tr>
+            </thead>
+            <tbody id="i-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+function goHome() {
+  document.getElementById('mode-screen').style.display = '';
+  document.getElementById('trading-screen').classList.remove('active');
+  document.getElementById('investing-screen').classList.remove('active');
+}
+function launchTrading() {
+  document.getElementById('mode-screen').style.display = 'none';
+  document.getElementById('trading-screen').classList.add('active');
+  computeTrading();
+}
+function launchInvesting() {
+  document.getElementById('mode-screen').style.display = 'none';
+  document.getElementById('investing-screen').classList.add('active');
+  computeInvesting();
+}
+
+/* ═══════════════════════════════════════════
+   SHARED HELPERS
+═══════════════════════════════════════════ */
+function parseRp(id) {
+  const raw = document.getElementById(id).value.replace(/\./g,'').replace(/,/g,'');
+  return Math.max(1, parseInt(raw) || 0);
+}
+function fmtRp(n) {
+  if (n >= 1e12) return 'Rp ' + (n/1e12).toFixed(2) + ' T';
+  if (n >= 1e9)  return 'Rp ' + (n/1e9).toFixed(2) + ' M';
+  if (n >= 1e6)  return 'Rp ' + (n/1e6).toFixed(2) + ' jt';
+  return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+}
+function formatInput(id) {
+  const raw = document.getElementById(id).value.replace(/\D/g,'');
+  document.getElementById(id).value = parseInt(raw||'0').toLocaleString('id-ID');
+}
+
+/* ═══════════════════════════════════════════
+   TRADING — helpers
+═══════════════════════════════════════════ */
+let tMainChart = null, tDistChart = null, tChartType = 'equity', tData = {};
+
+function tUpd(sliderId, dispId, suffix) {
+  document.getElementById(dispId).textContent = document.getElementById(sliderId).value + suffix;
+  computeTrading();
+}
+function tUpdRR() {
+  const v = parseFloat(document.getElementById('t-rr').value).toFixed(1);
+  document.getElementById('t-rr-val').textContent = '1 : ' + v;
+  computeTrading();
+}
+function setTModal(v) { document.getElementById('t-modal').value = v.toLocaleString('id-ID'); computeTrading(); }
+function setTRR(v) {
+  document.getElementById('t-rr').value = v;
+  document.getElementById('t-rr-val').textContent = '1 : ' + parseFloat(v).toFixed(1);
+  document.querySelectorAll('#trading-screen .pills-row .pill').forEach(p => {
+    if (p.textContent === '1:'+v) p.classList.add('active'); else if (['1:1','1:2','1:3','1:5'].includes(p.textContent)) p.classList.remove('active');
+  });
+  computeTrading();
+}
+function setTDays(v) {
+  document.getElementById('t-days').value = v;
+  document.getElementById('t-days-val').textContent = v + ' hari';
+  computeTrading();
+}
+function runTradingSim() { computeTrading(); flashBtn('.trading-theme .run-btn', '#00F0B5'); }
+
+function flashBtn(sel, color) {
+  const b = document.querySelector(sel);
+  if (!b) return;
+  const orig = b.style.background;
+  b.style.background = color;
+  setTimeout(() => b.style.background = orig, 300);
+}
+
+/* ── Trading core calc ── */
+function computeTrading() {
+  const modal = parseRp('t-modal');
+  const wr    = parseFloat(document.getElementById('t-wr').value) / 100;
+  const entry = parseInt(document.getElementById('t-entry').value);
+  const risk  = parseFloat(document.getElementById('t-risk').value) / 100;
+  const rr    = parseFloat(document.getElementById('t-rr').value);
+  const days  = parseInt(document.getElementById('t-days').value);
+  const ev    = wr*(risk*rr) - (1-wr)*risk;
+
+  const equityCurve = [modal], dailyPnL = [];
+  let bal = modal;
+  for (let d = 0; d < days; d++) {
+    const prev = bal;
+    for (let t = 0; t < entry; t++) bal *= (1+ev);
+    equityCurve.push(bal);
+    dailyPnL.push(bal - prev);
+  }
+
+  let simBal = modal, peak = modal, maxDD = 0, simCurve = [modal];
+  for (let d = 0; d < days; d++) {
+    for (let t = 0; t < entry; t++) {
+      if (Math.random() < wr) simBal += simBal*risk*rr;
+      else simBal -= simBal*risk;
+      simBal = Math.max(0, simBal);
+      if (simBal > peak) peak = simBal;
+      const dd = peak > 0 ? (peak-simBal)/peak : 0;
+      if (dd > maxDD) maxDD = dd;
+    }
+    simCurve.push(simBal);
+  }
+
+  const mcResults = [];
+  for (let i = 0; i < 500; i++) {
+    let b = modal;
+    for (let d = 0; d < days; d++)
+      for (let t = 0; t < entry; t++) {
+        if (Math.random() < wr) b += b*risk*rr; else b -= b*risk;
+        if (b < 0) b = 0;
+      }
+    mcResults.push(b);
+  }
+  mcResults.sort((a,b) => a-b);
+
+  const ddCurve = []; let ePeak = modal;
+  for (let i = 0; i < equityCurve.length; i++) {
+    if (equityCurve[i] > ePeak) ePeak = equityCurve[i];
+    ddCurve.push(ePeak > 0 ? ((ePeak-equityCurve[i])/ePeak)*100 : 0);
+  }
+
+  const finalBalance = equityCurve[equityCurve.length-1];
+  tData = { modal, wr, entry, risk, rr, days, ev, equityCurve, dailyPnL, ddCurve, simCurve, finalBalance, profit: finalBalance-modal, roc: ((finalBalance/modal)-1)*100, maxDD, mcResults };
+
+  // Metrics
+  document.getElementById('t-m-final').textContent = fmtRp(tData.finalBalance);
+  document.getElementById('t-m-final-sub').textContent = 'dari ' + fmtRp(modal);
+  document.getElementById('t-m-profit').textContent = fmtRp(tData.profit);
+  document.getElementById('t-m-profit-sub').textContent = 'selama ' + days + ' hari';
+  document.getElementById('t-m-roc').textContent = tData.roc.toFixed(1) + '%';
+  document.getElementById('t-m-roc-sub').textContent = 'total return';
+  document.getElementById('t-m-dd').textContent = (maxDD*100).toFixed(1) + '%';
+  document.getElementById('t-m-dd-sub').textContent = 'est. dari simulasi';
+
+  // EV badge
+  const evPct = (ev*100).toFixed(2);
+  document.getElementById('t-ev-section').innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;padding:4px 4px 8px">
+      <span style="font-size:11px;color:var(--text-3)">Expectancy / trade</span>
+      <span class="ev-badge ${ev>=0?'pos':'neg'}">${ev>=0?'+':''}${evPct}%</span>
+    </div>`;
+
+  if (ev < 0) {
+    document.getElementById('t-warn-section').innerHTML = `<div class="warning-box"><span style="flex-shrink:0">⚠</span>Ekspektasi negatif — secara matematis akun akan habis. Naikkan win rate atau perbaiki risk:reward.</div>`;
+  } else if (risk > 0.05) {
+    document.getElementById('t-warn-section').innerHTML = `<div class="warning-box"><span style="flex-shrink:0">⚠</span>Risk ${Math.round(risk*100)}% per trade sangat tinggi. Rentetan loss bisa menghapus akun. Profesional umumnya pakai 1–2%.</div>`;
+  } else {
+    document.getElementById('t-warn-section').innerHTML = `<div class="info-box-teal">Setup memiliki ekspektasi positif dan risk terkontrol. Disiplin tetap kunci keberhasilan.</div>`;
+  }
+
+  renderTMainChart();
+  renderTDistChart();
+  renderTTable();
+}
+
+function renderTMainChart() {
+  const d = tData;
+  const ctx = document.getElementById('t-main-chart');
+  const labels = Array.from({length: d.days+1}, (_,i) => i===0?'H-0': (i%Math.ceil(d.days/10)===0||i===d.days)?'H-'+i:'');
+  let datasets;
+  if (tChartType === 'equity') {
+    datasets = [
+      { label:'Expected', data: d.equityCurve.map(v=>Math.round(v)), borderColor:'#00D9A3', backgroundColor:'rgba(0,217,163,0.07)', fill:true, tension:0.4, pointRadius:0, borderWidth:2.5 },
+      { label:'Simulasi', data: d.simCurve.map(v=>Math.round(v)), borderColor:'rgba(77,158,255,0.5)', backgroundColor:'transparent', fill:false, tension:0.3, pointRadius:0, borderWidth:1, borderDash:[4,4] }
+    ];
+  } else if (tChartType === 'daily') {
+    datasets = [{ label:'P&L Harian', data:[0,...d.dailyPnL.map(v=>Math.round(v))], backgroundColor:d.dailyPnL.map(v=>v>=0?'rgba(0,217,163,0.7)':'rgba(255,71,87,0.7)'), borderColor:'transparent', borderRadius:3, type:'bar' }];
+  } else {
+    datasets = [{ label:'Drawdown %', data: d.ddCurve.map(v=>-parseFloat(v.toFixed(2))), borderColor:'#FF4757', backgroundColor:'rgba(255,71,87,0.07)', fill:true, tension:0.3, pointRadius:0, borderWidth:2 }];
+  }
+  const opts = tChartOpts(tChartType);
+  if (tMainChart) { tMainChart.data = {labels, datasets}; tMainChart.options = opts; tMainChart.update(); }
+  else tMainChart = new Chart(ctx, {type:'line', data:{labels,datasets}, options:opts});
+}
+
+function tChartOpts(type) {
+  return {
+    responsive:true, maintainAspectRatio:false,
+    animation:{duration:500, easing:'easeOutCubic'},
+    interaction:{mode:'index', intersect:false},
+    plugins:{
+      legend:{ display: type==='equity', labels:{color:'#8892A4', font:{family:"'Inter'",size:11}, boxWidth:18, padding:14} },
+      tooltip:{backgroundColor:'#1C2333', borderColor:'rgba(255,255,255,0.1)', borderWidth:1, padding:10, cornerRadius:8,
+        titleFont:{family:"'Inter'",size:11}, titleColor:'#8892A4',
+        bodyFont:{family:"'JetBrains Mono'",size:11}, bodyColor:'#F0F4FF',
+        callbacks:{ label: c => type==='drawdown' ? ' '+c.dataset.label+': '+parseFloat(c.raw).toFixed(2)+'%' : ' '+c.dataset.label+': Rp '+Math.abs(Math.round(c.raw)).toLocaleString('id-ID') }
+      }
+    },
+    scales:{
+      x:{ ticks:{color:'#505A6E', font:{size:10}, maxRotation:0, autoSkip:false}, grid:{color:'rgba(255,255,255,0.03)'} },
+      y:{ ticks:{color:'#505A6E', font:{family:"'JetBrains Mono'",size:10}, callback: v => {
+        if (type==='drawdown') return v.toFixed(0)+'%';
+        if (Math.abs(v)>=1e9) return 'Rp'+(v/1e9).toFixed(1)+'M';
+        if (Math.abs(v)>=1e6) return 'Rp'+(v/1e6).toFixed(1)+'jt';
+        return 'Rp'+Math.round(v).toLocaleString('id-ID');
+      }}, grid:{color:'rgba(255,255,255,0.04)'} }
+    }
+  };
+}
+
+function renderTDistChart() {
+  const d = tData;
+  const ctx = document.getElementById('t-dist-chart');
+  const bins = 40, min = d.mcResults[0], max = d.mcResults[d.mcResults.length-1];
+  const binSize = (max-min)/bins || 1;
+  const counts = Array(bins).fill(0);
+  d.mcResults.forEach(v => { const i = Math.min(bins-1, Math.floor((v-min)/binSize)); counts[i]++; });
+  const labels = counts.map((_,i) => { const mid = min+(i+0.5)*binSize; if (mid>=1e9) return (mid/1e9).toFixed(1)+'M'; if (mid>=1e6) return (mid/1e6).toFixed(0)+'jt'; return Math.round(mid).toLocaleString('id-ID'); });
+  const modalIdx = Math.floor((d.modal-min)/binSize);
+  const bgColors = counts.map((_,i) => i<modalIdx?'rgba(255,71,87,0.6)':'rgba(0,217,163,0.6)');
+  const bdColors = counts.map((_,i) => i<modalIdx?'#FF4757':'#00D9A3');
+  const data = { labels, datasets:[{label:'Frekuensi', data:counts, backgroundColor:bgColors, borderColor:bdColors, borderWidth:1, borderRadius:2}] };
+  const opts = { responsive:true, maintainAspectRatio:false, animation:{duration:400},
+    plugins:{ legend:{display:false}, tooltip:{backgroundColor:'#1C2333', borderColor:'rgba(255,255,255,0.1)', borderWidth:1, padding:9, cornerRadius:8, callbacks:{ title:i=>'Bucket: '+i[0].label, label:c=>' '+c.raw+' dari 500 simulasi' }} },
+    scales:{ x:{ticks:{color:'#505A6E',font:{size:9},maxRotation:45,autoSkip:true,maxTicksLimit:8},grid:{display:false}}, y:{ticks:{color:'#505A6E',font:{size:10}},grid:{color:'rgba(255,255,255,0.03)'}} }
+  };
+  if (tDistChart) { tDistChart.data=data; tDistChart.options=opts; tDistChart.update(); }
+  else tDistChart = new Chart(ctx, {type:'bar', data, options:opts});
+}
+
+function renderTTable() {
+  const d = tData;
+  const tbody = document.getElementById('t-tbody');
+  tbody.innerHTML = '';
+  const interval = Math.max(1, Math.floor(d.days/20));
+  const rows = [];
+  for (let i = interval; i <= d.days; i += interval) rows.push(i);
+  if (rows[rows.length-1] !== d.days) rows.push(d.days);
+  rows.forEach(day => {
+    const bal = d.equityCurve[day];
+    const prev = d.equityCurve[Math.max(0, day-interval)];
+    const change = bal - prev;
+    const pct = ((bal/d.modal)-1)*100;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="td-muted">H-${day}</td><td class="td-main">${fmtRp(bal)}</td><td class="${change>=0?'td-pos':'td-neg'}">${change>=0?'+':''}${fmtRp(change)}</td><td class="${pct>=0?'td-pos':'td-neg'}">${pct>=0?'+':''}${pct.toFixed(1)}%</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function switchTChart(type, btn) {
+  tChartType = type;
+  document.querySelectorAll('#trading-screen .chart-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const subs = {equity:'Pertumbuhan balance harian (expected + simulasi)', daily:'P&L expected per hari', drawdown:'Estimasi drawdown dari expected curve'};
+  document.getElementById('t-chart-sub').textContent = subs[type];
+  renderTMainChart();
+}
+
+/* ═══════════════════════════════════════════
+   INVESTING
+═══════════════════════════════════════════ */
+let iMainChart = null, iScenarioChart = null, iChartType = 'equity', iFreq = 'yearly', iData = {};
+
+function iUpd(sliderId, dispId, suffix) {
+  document.getElementById(dispId).textContent = document.getElementById(sliderId).value + suffix;
+  computeInvesting();
+}
+function setIModal(v) { document.getElementById('i-modal').value = v.toLocaleString('id-ID'); computeInvesting(); }
+function setIDCA(v)   { document.getElementById('i-dca').value   = v.toLocaleString('id-ID'); computeInvesting(); }
+function setIRet(v)   { document.getElementById('i-ret').value = v; document.getElementById('i-ret-val').textContent = v+'%'; computeInvesting(); }
+function setIYears(v) { document.getElementById('i-years').value = v; document.getElementById('i-years-val').textContent = v+' thn'; computeInvesting(); }
+function setFreq(f) {
+  iFreq = f;
+  document.getElementById('freq-m').classList.toggle('active', f==='monthly');
+  document.getElementById('freq-y').classList.toggle('active', f==='yearly');
+  computeInvesting();
+}
+function toggleDCA() {
+  const on = document.getElementById('i-dca-on').checked;
+  document.getElementById('i-dca-fields').style.display = on ? 'block' : 'none';
+  computeInvesting();
+}
+
+function buildICurve(modal, dcaMonthly, rate, years, useCompound, freq) {
+  let bal = modal; const curve = [modal];
+  for (let y = 0; y < years; y++) {
+    if (useCompound) {
+      if (freq === 'monthly') {
+        const mr = rate/12;
+        for (let m = 0; m < 12; m++) { bal = bal*(1+mr)+dcaMonthly; }
+      } else {
+        bal = bal*(1+rate) + dcaMonthly*12;
+      }
+    } else {
+      bal = bal + modal*rate + dcaMonthly*12;
+    }
+    curve.push(bal);
+  }
+  return curve;
+}
+
+function computeInvesting() {
+  const modal       = parseRp('i-modal');
+  const useDCA      = document.getElementById('i-dca-on').checked;
+  const dcaMonthly  = useDCA ? parseRp('i-dca') : 0;
+  const useCompound = document.getElementById('i-comp-on').checked;
+  const rate        = parseFloat(document.getElementById('i-ret').value) / 100;
+  const years       = parseInt(document.getElementById('i-years').value);
+
+  const curve = buildICurve(modal, dcaMonthly, rate, years, useCompound, iFreq);
+  const pess  = buildICurve(modal, dcaMonthly, rate*0.5, years, useCompound, iFreq);
+  const opt   = buildICurve(modal, dcaMonthly, rate*1.5, years, useCompound, iFreq);
+  const annualGrowth = curve.slice(1).map((v,i) => v - curve[i]);
+
+  const totalDCA       = dcaMonthly * 12 * years;
+  const totalInvested  = modal + totalDCA;
+  const finalBal       = curve[curve.length-1];
+  const profit         = finalBal - totalInvested;
+  const roc            = ((finalBal/totalInvested)-1)*100;
+
+  iData = {modal, dcaMonthly, useDCA, useCompound, rate, years, curve, pess, opt, annualGrowth, totalDCA, totalInvested, finalBal, profit, roc};
+
+  document.getElementById('i-m-final').textContent = fmtRp(finalBal);
+  document.getElementById('i-m-final-sub').textContent = 'dari ' + fmtRp(totalInvested) + ' diinvestasikan';
+  document.getElementById('i-m-profit').textContent = fmtRp(profit);
+  document.getElementById('i-m-profit-sub').textContent = 'selama ' + years + ' tahun';
+  document.getElementById('i-m-roc').textContent = roc.toFixed(1) + '%';
+  document.getElementById('i-m-roc-sub').textContent = 'total return on capital';
+  if (useDCA) {
+    document.getElementById('i-m-dca').textContent = fmtRp(totalDCA);
+    document.getElementById('i-m-dca-sub').textContent = fmtRp(dcaMonthly) + '/bln × ' + years + ' thn';
+  } else {
+    document.getElementById('i-m-dca').textContent = 'Nonaktif';
+    document.getElementById('i-m-dca-sub').textContent = 'DCA tidak digunakan';
+  }
+
+  const mult = (finalBal/totalInvested).toFixed(1);
+  document.getElementById('i-info-section').innerHTML = `<div class="info-box-purple" style="margin-bottom:6px">Modal berkembang <strong>${mult}×</strong> dalam ${years} tahun · ${useCompound?'Compound '+iFreq+' aktif':'Tanpa compound'}</div>`;
+
+  renderIMainChart();
+  renderIScenarioChart();
+  renderITable();
+}
+
+function renderIMainChart() {
+  const d = iData;
+  const ctx = document.getElementById('i-main-chart');
+  const labels = Array.from({length:d.years+1}, (_,i)=>'Thn '+i);
+  let datasets;
+  if (iChartType === 'equity') {
+    datasets = [
+      {label:'Nilai Investasi', data:d.curve.map(v=>Math.round(v)), borderColor:'#9B8FFF', backgroundColor:'rgba(155,143,255,0.08)', fill:true, tension:0.4, pointRadius:0, borderWidth:2.5},
+      {label:'Modal Diinvestasikan', data:Array.from({length:d.years+1},(_,i)=>Math.round(d.modal+d.dcaMonthly*12*i)), borderColor:'rgba(245,166,35,0.5)', backgroundColor:'transparent', fill:false, tension:0, pointRadius:0, borderWidth:1.5, borderDash:[4,4]}
+    ];
+  } else if (iChartType === 'annual') {
+    datasets = [{label:'Profit Tahunan', data:d.annualGrowth.map(v=>Math.round(v)), backgroundColor:'rgba(155,143,255,0.7)', borderColor:'transparent', borderRadius:4, type:'bar'}];
+  } else {
+    datasets = [
+      {label:'Optimis (+'+Math.round(d.rate*1.5*100)+'%/thn)', data:d.opt.map(v=>Math.round(v)), borderColor:'#00D9A3', fill:false, tension:0.4, pointRadius:0, borderWidth:2},
+      {label:'Realistis ('+Math.round(d.rate*100)+'%/thn)', data:d.curve.map(v=>Math.round(v)), borderColor:'#9B8FFF', fill:false, tension:0.4, pointRadius:0, borderWidth:2},
+      {label:'Pesimis ('+Math.round(d.rate*0.5*100)+'%/thn)', data:d.pess.map(v=>Math.round(v)), borderColor:'#FF4757', fill:false, tension:0.4, pointRadius:0, borderWidth:2}
+    ];
+  }
+  const opts = {
+    responsive:true, maintainAspectRatio:false, animation:{duration:500},
+    interaction:{mode:'index', intersect:false},
+    plugins:{
+      legend:{display:iChartType!=='annual', labels:{color:'#8892A4', font:{family:"'Inter'",size:11}, boxWidth:18, padding:14}},
+      tooltip:{backgroundColor:'#1C2333', borderColor:'rgba(255,255,255,0.1)', borderWidth:1, padding:10, cornerRadius:8,
+        bodyFont:{family:"'JetBrains Mono'",size:11}, bodyColor:'#F0F4FF', titleColor:'#8892A4', titleFont:{family:"'Inter'",size:11},
+        callbacks:{label:c=>' '+c.dataset.label+': Rp '+Math.abs(Math.round(c.raw)).toLocaleString('id-ID')}
+      }
+    },
+    scales:{
+      x:{ticks:{color:'#505A6E', font:{size:10}, maxRotation:0, autoSkip:true, maxTicksLimit:12}, grid:{color:'rgba(255,255,255,0.03)'}},
+      y:{ticks:{color:'#505A6E', font:{family:"'JetBrains Mono'",size:10}, callback:v=>{
+        if (Math.abs(v)>=1e9) return 'Rp'+(v/1e9).toFixed(1)+'M';
+        if (Math.abs(v)>=1e6) return 'Rp'+(v/1e6).toFixed(0)+'jt';
+        return 'Rp'+Math.round(v).toLocaleString('id-ID');
+      }}, grid:{color:'rgba(255,255,255,0.04)'}}
+    }
+  };
+  if (iMainChart) { iMainChart.data={labels,datasets}; iMainChart.options=opts; iMainChart.update(); }
+  else iMainChart = new Chart(ctx, {type:'line', data:{labels,datasets}, options:opts});
+}
+
+function renderIScenarioChart() {
+  const d = iData;
+  const ctx = document.getElementById('i-scenario-chart');
+  const vals = [d.pess, d.curve, d.opt].map(c => Math.round(c[c.length-1]));
+  const labels = ['Pesimis\n('+Math.round(d.rate*50)+'%/thn)', 'Realistis\n('+Math.round(d.rate*100)+'%/thn)', 'Optimis\n('+Math.round(d.rate*150)+'%/thn)'];
+  const bgC = ['rgba(255,71,87,0.65)','rgba(155,143,255,0.65)','rgba(0,217,163,0.65)'];
+  const bdC = ['#FF4757','#9B8FFF','#00D9A3'];
+  const data = { labels, datasets:[{label:'Nilai akhir', data:vals, backgroundColor:bgC, borderColor:bdC, borderWidth:1, borderRadius:5}] };
+  const opts = {
+    responsive:true, maintainAspectRatio:false, animation:{duration:400},
+    plugins:{legend:{display:false}, tooltip:{backgroundColor:'#1C2333', borderColor:'rgba(255,255,255,0.1)', borderWidth:1, padding:9, cornerRadius:8,
+      bodyFont:{family:"'JetBrains Mono'",size:11}, bodyColor:'#F0F4FF',
+      callbacks:{label:c=>' Rp '+Math.abs(c.raw).toLocaleString('id-ID')}}
+    },
+    scales:{
+      x:{ticks:{color:'#8892A4',font:{size:10}}, grid:{display:false}},
+      y:{ticks:{color:'#505A6E',font:{size:10}, callback:v=>{
+        if(v>=1e9)return'Rp'+(v/1e9).toFixed(1)+'M';
+        if(v>=1e6)return'Rp'+(v/1e6).toFixed(0)+'jt';
+        return'Rp'+v.toLocaleString('id-ID');
+      }}, grid:{color:'rgba(255,255,255,0.04)'}}
+    }
+  };
+  if (iScenarioChart) { iScenarioChart.data=data; iScenarioChart.options=opts; iScenarioChart.update(); }
+  else iScenarioChart = new Chart(ctx, {type:'bar', data, options:opts});
+}
+
+function renderITable() {
+  const d = iData;
+  const tbody = document.getElementById('i-tbody');
+  tbody.innerHTML = '';
+  for (let y = 1; y <= d.years; y++) {
+    const val = d.curve[y];
+    const inv = d.modal + d.dcaMonthly*12*y;
+    const pft = val - inv;
+    const roc = ((val/inv)-1)*100;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="td-muted">Thn ${y}</td><td class="td-main">${fmtRp(val)}</td><td class="${pft>=0?'td-pos':'td-neg'}">${pft>=0?'+':''}${fmtRp(pft)}</td><td class="${roc>=0?'td-pos':'td-neg'}">${roc>=0?'+':''}${roc.toFixed(1)}%</td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+function switchIChart(type, btn) {
+  iChartType = type;
+  document.querySelectorAll('#investing-screen .chart-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const subs = {equity:'Pertumbuhan nilai investasi per tahun', annual:'Profit yang dihasilkan tiap tahun', scenario:'Perbandingan 3 skenario return berbeda'};
+  document.getElementById('i-chart-sub').textContent = subs[type];
+  renderIMainChart();
+}
+
+/* ── Input formatting ── */
+['t-modal'].forEach(id => {
+  document.getElementById(id).addEventListener('input', function() { formatInput(id); computeTrading(); });
+});
+['i-modal','i-dca'].forEach(id => {
+  document.getElementById(id).addEventListener('input', function() { formatInput(id); computeInvesting(); });
+});
+
+/* ── Slider listeners ── */
+['t-wr','t-entry','t-risk','t-rr','t-days'].forEach(id => document.getElementById(id).addEventListener('input', computeTrading));
+['i-ret','i-years'].forEach(id => document.getElementById(id).addEventListener('input', computeInvesting));
+</script>
+</body>
+</html>
