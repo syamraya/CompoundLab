@@ -269,12 +269,6 @@ Gunakan hanya sebagai alat analisis dan pembelajaran.
 
 ---
 
-## 📄 License
-
-MIT License
-
----
-
 # CompoundLab
 
 **Visualize Growth. Understand Risk. Build Conviction.**
